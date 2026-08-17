@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Market Cuba - Publicaciones</title>
+    <style>
+        /* ===== RESET Y ESTILOS GENERALES ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Roboto, system-ui, sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+        .app-wrapper { max-width: 900px; margin: 0 auto; padding: 12px 10px 30px; }
+        .header { background: white; border-radius: 14px; padding: 12px 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+        .logo { font-size: 20px; font-weight: 700; color: #e74c3c; letter-spacing: -0.3px; white-space: nowrap; }
+        .logo small { font-weight: 400; color: #5a5a7a; font-size: 12px; }
+        .auth-section { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .auth-section .user-name { font-weight: 600; color: #2d2d44; font-size: 13px; white-space: nowrap; }
+        .auth-btn { background: transparent; border: 2px solid #e2e6ee; padding: 4px 12px; border-radius: 18px; font-weight: 600; color: #3d3d5c; cursor: pointer; font-size: 12px; transition: 0.2s; white-space: nowrap; }
+        .auth-btn:hover { background: #f4f5f9; border-color: #c0c4d4; }
+        .auth-btn.primary { background: #e74c3c; border-color: #e74c3c; color: white; }
+        .auth-btn.primary:hover { background: #c0392b; border-color: #c0392b; }
+        .auth-btn.logout { border-color: #e74c3c; color: #e74c3c; font-size: 12px; padding: 4px 12px; }
+        .auth-btn.logout:hover { background: #fde8e8; }
+        .tabs { display: flex; gap: 6px; background: white; border-radius: 14px; padding: 4px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 18px; overflow: hidden; }
+        .tab-btn { flex: 1; padding: 10px 0; border: none; background: transparent; font-size: 14px; font-weight: 600; color: #5a5a7a; border-radius: 10px; cursor: pointer; transition: 0.2s; text-align: center; white-space: nowrap; }
+        .tab-btn:hover { background: #f4f5f9; }
+        .tab-btn.active { background: #e74c3c; color: white; box-shadow: 0 4px 10px rgba(231,76,60,0.25); }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .welcome-card { background: white; border-radius: 18px; padding: 28px 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); text-align: left; }
+        .welcome-card h2 { font-size: 26px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+        .welcome-card p { color: #5a5a7a; font-size: 15px; line-height: 1.5; margin-bottom: 20px; }
+        .filter-row { background: white; border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; margin-bottom: 18px; }
+        .filter-group { flex: 1 1 140px; min-width: 120px; }
+        .filter-group label { display: block; font-size: 12px; font-weight: 600; color: #3d3d5c; margin-bottom: 3px; }
+        .filter-group select, .filter-group input { width: 100%; padding: 8px 10px; border: 2px solid #e2e6ee; border-radius: 8px; background: #fbfcfe; font-size: 13px; transition: 0.2s; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a5a7a' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; cursor: pointer; }
+        .filter-group input { background-image: none; cursor: text; }
+        .filter-group select:focus, .filter-group input:focus { border-color: #e74c3c; outline: none; box-shadow: 0 0 0 3px rgba(231,76,60,0.12); }
+        .filter-group select:disabled { background-color: #f4f5f9; opacity: 0.6; }
+        .filter-reset-btn { background: #eef0f6; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; color: #3d3d5c; cursor: pointer; font-size: 13px; transition: 0.2s; margin-left: auto; height: 38px; align-self: flex-end; white-space: nowrap; }
+        .filter-reset-btn:hover { background: #e2e6ee; }
+        .filter-count { font-size: 13px; color: #5a5a7a; padding: 4px 0; white-space: nowrap; align-self: center; }
+        .search-wrapper { flex: 2 1 200px; min-width: 140px; position: relative; }
+        .search-wrapper .buscar-input { width: 100%; padding: 8px 10px 8px 32px; border: 2px solid #e2e6ee; border-radius: 8px; font-size: 13px; background: #fbfcfe url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235a5a7a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E") no-repeat 8px center; background-size: 16px; transition: 0.2s; }
+        .search-wrapper .buscar-input:focus { border-color: #e74c3c; outline: none; box-shadow: 0 0 0 3px rgba(231,76,60,0.12); }
+        .publications-list { display: flex; flex-direction: column; gap: 16px; }
+        .post-card { background: white; border-radius: 14px; padding: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+        .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        .post-avatar { width: 38px; height: 38px; border-radius: 50%; background: #dce0ec; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #3d3d5c; font-size: 15px; flex-shrink: 0; text-transform: uppercase; }
+        .post-user { font-weight: 600; font-size: 14px; }
+        .post-location { font-size: 12px; color: #8a8aa0; }
+        .post-time { font-size: 11px; color: #b0b0c8; margin-left: auto; }
+        .post-badge-mine { background: #3498db; color: white; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 12px; margin-left: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
+        .post-title { font-size: 18px; font-weight: 700; margin: 4px 0 6px; }
+        .post-gallery { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 6px 0 10px; padding-bottom: 6px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; cursor: pointer; }
+        .post-gallery img { flex: 0 0 auto; max-height: 200px; width: auto; border-radius: 10px; object-fit: cover; scroll-snap-align: start; background: #eef0f6; transition: transform 0.15s; }
+        .post-gallery img:only-child { width: 100%; max-height: 240px; }
+        .post-gallery img:hover { transform: scale(1.02); }
+        .post-description { color: #2d2d44; line-height: 1.4; font-size: 14px; margin-bottom: 8px; }
+        .post-price { font-size: 20px; font-weight: 700; color: #e74c3c; margin: 4px 0 10px; }
+        .post-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; align-items: center; }
+        .btn-whatsapp { background: #25D366; color: white; border: none; padding: 6px 16px; border-radius: 18px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+        .btn-whatsapp:hover { background: #1ebe5d; }
+        .btn-editar { background: #f39c12; color: white; border: none; padding: 5px 14px; border-radius: 18px; cursor: pointer; font-size: 13px; transition: 0.2s; }
+        .btn-editar:hover { background: #e67e22; }
+        .btn-eliminar { background: transparent; border: none; color: #e74c3c; font-size: 18px; cursor: pointer; padding: 0 4px; transition: 0.2s; line-height: 1; }
+        .btn-eliminar:hover { color: #c0392b; transform: scale(1.1); }
+        .no-posts { text-align: center; padding: 40px 20px; background: white; border-radius: 14px; color: #8a8aa0; }
+        .no-posts .big-emoji { font-size: 40px; display: block; margin-bottom: 10px; }
+        #formPublicar .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        #formPublicar .full-width { grid-column: 1 / -1; }
+        #formPublicar input, #formPublicar select, #formPublicar textarea { width: 100%; padding: 14px 16px; border: 2px solid #e2e6ee; border-radius: 10px; font-size: 16px; background: white; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        #formPublicar input:focus, #formPublicar select:focus, #formPublicar textarea:focus { border-color: #e74c3c; outline: none; box-shadow: 0 0 0 3px rgba(231,76,60,0.12); }
+        #formPublicar textarea { resize: vertical; min-height: 100px; font-family: inherit; }
+        #formPublicar label { font-weight: 600; font-size: 15px; color: #2d2d44; margin-bottom: 6px; display: block; }
+        .file-input-wrapper { border: 2px dashed #d0d4e0; border-radius: 12px; padding: 20px 16px; text-align: center; cursor: pointer; transition: 0.2s; background: #fafbfc; }
+        .file-input-wrapper:hover { border-color: #e74c3c; background: #fef6f5; }
+        .file-input-wrapper input[type="file"] { border: none; padding: 0; width: 100%; font-size: 15px; }
+        #vistaPreviaImagenes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; justify-content: flex-start; }
+        #vistaPreviaImagenes img { width: 100px; height: 100px; object-fit: contain; border-radius: 10px; border: 2px solid #e2e6ee; background: #f5f6fa; padding: 4px; }
+        #vistaPreviaImagenes img:hover { border-color: #e74c3c; }
+        .btn-publicar { background: #e74c3c; color: white; border: none; padding: 18px; border-radius: 12px; font-weight: 700; font-size: 20px; cursor: pointer; width: 100%; margin-top: 20px; transition: 0.2s; box-shadow: 0 4px 14px rgba(231,76,60,0.35); letter-spacing: 0.5px; }
+        .btn-publicar:hover { background: #c0392b; transform: scale(1.01); box-shadow: 0 6px 20px rgba(231,76,60,0.4); }
+        .mensaje-exito { margin-top: 14px; padding: 12px; background: #eafaf1; border-radius: 10px; color: #27ae60; font-weight: 600; font-size: 15px; text-align: center; display: none; }
+        .image-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 3000; justify-content: center; align-items: center; padding: 20px; opacity: 0; transition: opacity 0.25s; }
+        .image-modal.active { display: flex; opacity: 1; }
+        .image-modal-content { position: relative; max-width: 90vw; max-height: 90vh; display: flex; justify-content: center; align-items: center; }
+        .image-modal-content img { max-width: 100%; max-height: 85vh; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,0.5); user-select: none; -webkit-user-drag: none; }
+        .image-modal-close { position: absolute; top: 16px; right: 24px; color: white; font-size: 36px; font-weight: 300; cursor: pointer; transition: 0.2s; background: none; border: none; line-height: 1; z-index: 10; }
+        .image-modal-close:hover { transform: scale(1.1); color: #e74c3c; }
+        .image-modal-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.15); color: white; border: none; font-size: 36px; padding: 12px 18px; border-radius: 50%; cursor: pointer; transition: 0.2s; backdrop-filter: blur(4px); z-index: 5; line-height: 1; }
+        .image-modal-nav:hover { background: rgba(255,255,255,0.3); }
+        .image-modal-nav.prev { left: 12px; }
+        .image-modal-nav.next { right: 12px; }
+        .image-modal-nav:disabled { opacity: 0.2; cursor: default; pointer-events: none; }
+        .image-modal-counter { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.7); font-size: 14px; background: rgba(0,0,0,0.4); padding: 4px 14px; border-radius: 20px; backdrop-filter: blur(2px); }
+        .modal-auth, .modal-editar { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center; padding: 16px; }
+        .modal-auth-content, .modal-editar-content { background: white; border-radius: 18px; max-width: 400px; width: 100%; padding: 24px 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        .modal-editar-content { max-width: 500px; }
+        .modal-auth-content h3, .modal-editar-content h3 { font-size: 22px; margin-bottom: 16px; text-align: center; }
+        .modal-auth-content input, .modal-editar-content input, .modal-editar-content textarea, .modal-editar-content select { width: 100%; padding: 10px 14px; border: 2px solid #e2e6ee; border-radius: 8px; margin-bottom: 10px; font-size: 14px; transition: 0.2s; }
+        .modal-auth-content input:focus, .modal-editar-content input:focus, .modal-editar-content textarea:focus, .modal-editar-content select:focus { border-color: #e74c3c; outline: none; box-shadow: 0 0 0 3px rgba(231,76,60,0.12); }
+        .modal-auth-content .auth-submit, .modal-editar-content .btn-editar-submit { width: 100%; padding: 10px; background: #e74c3c; color: white; border: none; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; transition: 0.2s; }
+        .modal-editar-content .btn-editar-submit { background: #f39c12; }
+        .modal-editar-content .btn-editar-submit:hover { background: #e67e22; }
+        .modal-auth-content .auth-submit:hover { background: #c0392b; }
+        .modal-auth-content .close-modal, .modal-editar-content .close-modal { display: block; margin: 14px auto 0; background: transparent; border: none; color: #8a8aa0; font-weight: 600; cursor: pointer; font-size: 13px; }
+        .auth-switch { text-align: center; margin-top: 10px; font-size: 13px; color: #5a5a7a; }
+        .auth-switch a { color: #e74c3c; font-weight: 600; cursor: pointer; text-decoration: none; }
+        .auth-error { background: #fde8e8; color: #c0392b; padding: 6px 10px; border-radius: 6px; font-size: 13px; margin-bottom: 10px; display: none; }
+        @media (max-width: 600px) { .app-wrapper { padding: 8px 6px 20px; } .header { padding: 10px 12px; flex-direction: column; align-items: stretch; gap: 6px; } .logo { text-align: center; font-size: 18px; } .auth-section { justify-content: center; gap: 4px; } .auth-btn { font-size: 11px; padding: 4px 10px; } .tabs { gap: 4px; padding: 3px; border-radius: 12px; } .tab-btn { font-size: 12px; padding: 8px 0; border-radius: 8px; } .welcome-card { padding: 18px 14px; } .welcome-card h2 { font-size: 22px; } #formPublicar .grid-2 { grid-template-columns: 1fr; gap: 12px; } #formPublicar .full-width { grid-column: 1; } #formPublicar input, #formPublicar select, #formPublicar textarea { font-size: 16px; padding: 14px; } .btn-publicar { font-size: 18px; padding: 16px; } #vistaPreviaImagenes img { width: 80px; height: 80px; } .filter-row { flex-direction: column; align-items: stretch; padding: 12px; gap: 10px; } .filter-group { flex: 1 1 auto; min-width: 0; } .filter-reset-btn { margin-left: 0; width: 100%; justify-content: center; height: auto; padding: 8px; } .filter-count { text-align: center; font-size: 12px; } .search-wrapper { flex: 1 1 auto; min-width: 0; } .post-card { padding: 14px; } .post-title { font-size: 16px; } .post-price { font-size: 18px; } .post-gallery img { max-height: 150px; } .post-gallery img:only-child { max-height: 200px; } .modal-auth-content, .modal-editar-content { padding: 20px 16px; } .modal-auth-content h3, .modal-editar-content h3 { font-size: 20px; } .modal-auth-content input, .modal-editar-content input { font-size: 16px; padding: 12px; } .image-modal-nav { font-size: 28px; padding: 8px 14px; } .image-modal-close { top: 12px; right: 16px; font-size: 30px; } .image-modal-content img { max-height: 75vh; } }
+        @media (max-width: 400px) { .tab-btn { font-size: 11px; padding: 6px 0; } .auth-btn { font-size: 10px; padding: 3px 8px; } .logo { font-size: 16px; } .post-avatar { width: 32px; height: 32px; font-size: 13px; } .post-user { font-size: 13px; } }
+    </style>
+    <!-- SDK de Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<div class="app-wrapper">
+
+    <div class="header">
+        <div class="logo">🛒 Market<span style="color:#e74c3c;">Cuba</span> <small>anuncios</small></div>
+        <div class="auth-section" id="authSection"></div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="inicio">🏠 Publicar</button>
+        <button class="tab-btn" data-tab="publicaciones">📰 Ver anuncios</button>
+    </div>
+
+    <div id="tab-inicio" class="tab-content active">
+        <div class="welcome-card">
+            <h2>📢 Publica tu producto</h2>
+            <p>Completa todos los campos y sube hasta 5 imágenes.</p>
+            <form id="formPublicar">
+                <div class="grid-2">
+                    <input type="text" id="titulo" placeholder="Título del producto" required>
+                    <input type="text" id="precio" placeholder="Precio (ej: 350.00 CUP)" required>
+                    <input type="tel" id="telefono" placeholder="Teléfono (ej: 5351234567)" required>
+                    <select id="provinciaPublicar" required><option value="">Selecciona provincia</option></select>
+                    <select id="municipioPublicar" required disabled><option value="">Primero selecciona provincia</option></select>
+                    <div class="full-width">
+                        <label for="imagenesInput">📸 Subir imágenes (máximo 5)</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="imagenesInput" accept="image/*" multiple>
+                        </div>
+                        <div id="vistaPreviaImagenes"></div>
+                    </div>
+                </div>
+                <textarea id="descripcion" placeholder="Descripción detallada..." rows="4"></textarea>
+                <button type="submit" class="btn-publicar">🚀 Publicar anuncio</button>
+            </form>
+            <div id="mensajeExito" class="mensaje-exito">✅ Publicación creada con éxito.</div>
+        </div>
+    </div>
+
+    <div id="tab-publicaciones" class="tab-content">
+        <div class="filter-row">
+            <div class="search-wrapper">
+                <input type="text" id="buscarInput" class="buscar-input" placeholder="Buscar anuncios...">
+            </div>
+            <div class="filter-group">
+                <label for="provinciaFiltro">Provincia</label>
+                <select id="provinciaFiltro"><option value="">Todas</option></select>
+            </div>
+            <div class="filter-group">
+                <label for="municipioFiltro">Municipio</label>
+                <select id="municipioFiltro" disabled><option value="">Selecciona provincia</option></select>
+            </div>
+            <button class="filter-reset-btn" id="resetFiltro">↻ Limpiar</button>
+            <span class="filter-count" id="contadorPublicaciones">Mostrando 0</span>
+        </div>
+        <div class="publications-list" id="listaPublicaciones"></div>
+    </div>
+</div>
+
+<!-- ===== MODALES ===== -->
+<div id="imageModal" class="image-modal">
+    <div class="image-modal-content">
+        <button class="image-modal-close" id="imageModalClose">&times;</button>
+        <button class="image-modal-nav prev" id="imageModalPrev">&#10094;</button>
+        <img id="imageModalImg" src="" alt="Vista ampliada">
+        <button class="image-modal-nav next" id="imageModalNext">&#10095;</button>
+        <div class="image-modal-counter" id="imageModalCounter">1 / 1</div>
+    </div>
+</div>
+
+<div id="modalLogin" class="modal-auth">
+    <div class="modal-auth-content">
+        <h3>Iniciar Sesión</h3>
+        <div id="loginError" class="auth-error"></div>
+        <input type="email" id="loginEmail" placeholder="Correo electrónico" required>
+        <input type="password" id="loginPassword" placeholder="Contraseña" required>
+        <button class="auth-submit" id="loginBtn">Ingresar</button>
+        <div class="auth-switch">¿No tienes cuenta? <a id="goToRegister">Regístrate aquí</a></div>
+        <button class="close-modal" id="closeLogin">Cerrar</button>
+    </div>
+</div>
+
+<div id="modalRegister" class="modal-auth">
+    <div class="modal-auth-content">
+        <h3>Registro</h3>
+        <div id="registerError" class="auth-error"></div>
+        <input type="text" id="regNombre" placeholder="Nombre" required>
+        <input type="text" id="regApellido" placeholder="Apellido" required>
+        <input type="email" id="regEmail" placeholder="Correo electrónico" required>
+        <input type="password" id="regPassword" placeholder="Contraseña" required>
+        <button class="auth-submit" id="registerBtn">Crear cuenta</button>
+        <div class="auth-switch">¿Ya tienes cuenta? <a id="goToLogin">Inicia sesión aquí</a></div>
+        <button class="close-modal" id="closeRegister">Cerrar</button>
+    </div>
+</div>
+
+<div id="modalEditar" class="modal-editar">
+    <div class="modal-editar-content">
+        <h3>✏️ Editar publicación</h3>
+        <form id="formEditar">
+            <input type="text" id="editTitulo" placeholder="Título" required>
+            <input type="text" id="editPrecio" placeholder="Precio" required>
+            <input type="tel" id="editTelefono" placeholder="Teléfono (ej: 5351234567)" required>
+            <select id="editProvincia" required><option value="">Selecciona provincia</option></select>
+            <select id="editMunicipio" required disabled><option value="">Primero selecciona provincia</option></select>
+            <textarea id="editDescripcion" placeholder="Descripción" rows="3"></textarea>
+            <button type="submit" class="btn-editar-submit">Guardar cambios</button>
+            <button type="button" class="close-modal" id="closeEditar">Cancelar</button>
+        </form>
+        <div id="mensajeEditar" style="margin-top:8px; color:#27ae60; font-weight:600;"></div>
+    </div>
+</div>
+
+<script>
+    // ================================================================
+    // CONFIGURACIÓN DE FIREBASE (TUS CREDENCIALES REALES)
+    // ================================================================
+    const firebaseConfig = {
+        apiKey: "AIzaSyCNXxor08-QYl6XSLzQH9ZLeG7BsHgq3vY",
+        authDomain: "marketcuba-eaf28.firebaseapp.com",
+        databaseURL: "https://marketcuba-eaf28-default-rtdb.firebaseio.com",
+        projectId: "marketcuba-eaf28",
+        storageBucket: "marketcuba-eaf28.firebasestorage.app",
+        messagingSenderId: "935202301350",
+        appId: "1:935202301350:web:4e80447a344da5382e1b67",
+        measurementId: "G-0JK93BZZT5"
+    };
+
+    // Inicializar Firebase (versión compat)
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // ================================================================
+    // DATOS DE CUBA
+    // ================================================================
+    const cubaData = {
+        "Pinar del Río": ["Pinar del Río", "San Juan y Martínez", "Guane", "Mantua", "Minas de Matahambre", "Viñales", "La Palma", "Los Palacios", "Consolación del Sur", "San Luis"],
+        "Artemisa": ["Artemisa", "Guanajay", "Güira de Melena", "Mariel", "San Antonio de los Baños", "Bauta", "Caimito", "Alquízar", "Bahía Honda"],
+        "La Habana": ["Plaza de la Revolución", "Centro Habana", "La Habana Vieja", "Regla", "La Lisa", "Boyeros", "Diez de Octubre", "Arroyo Naranjo", "Cotorro", "Guanabacoa", "San Miguel del Padrón", "Cerro", "Marianao"],
+        "Mayabeque": ["San José de las Lajas", "Jaruco", "Santa Cruz del Norte", "Madruga", "Nueva Paz", "San Nicolás", "Güines", "Melena del Sur", "Batabanó", "Quivicán", "Bejucal"],
+        "Matanzas": ["Matanzas", "Cárdenas", "Martí", "Colón", "Perico", "Jovellanos", "Pedro Betancourt", "Limonar", "Unión de Reyes", "Jagüey Grande", "Calimete", "Los Arabos"],
+        "Cienfuegos": ["Cienfuegos", "Rodas", "Lajas", "Aguada de Pasajeros", "Cruces", "Palmira", "Cumanayagua", "Abreus"],
+        "Villa Clara": ["Santa Clara", "Ranchuelo", "Sagua La Grande", "Camajuaní", "Caibarién", "Remedios", "Placetas", "Encrucijada", "Manicaragua", "Santo Domingo", "Cifuentes", "Corralillo", "Quemado de Güines"],
+        "Sancti Spíritus": ["Sancti Spíritus", "Trinidad", "Yaguajay", "Cabaiguán", "Fomento", "Taguasco", "Jatibonico", "La Sierpe"],
+        "Ciego de Ávila": ["Ciego de Ávila", "Morón", "Chambas", "Ciro Redondo", "Baraguá", "Bolivia", "Primero de Enero", "Venezuela", "Majagua", "Florencia"],
+        "Camagüey": ["Camagüey", "Vertientes", "Florida", "Jimaguayú", "Esmeralda", "Nuevitas", "Minas", "Sibanicú", "Guáimaro", "Santa Cruz del Sur", "Najasa"],
+        "Las Tunas": ["Las Tunas", "Puerto Padre", "Jesús Menéndez", "Majibacoa", "Manatí", "Chaparra", "Colombia", "Amancio", "Jobabo"],
+        "Holguín": ["Holguín", "Banes", "Antilla", "Mayarí", "Moa", "Sagua de Tánamo", "Cacocum", "Calixto García", "Urbano Noris", "Cueto", "Frank País", "Gibara", "Rafael Freyre"],
+        "Granma": ["Bayamo", "Manzanillo", "Pilón", "Guisa", "Jiguaní", "Yara", "Río Cauto", "Buey Arriba", "Cauto Cristo", "Campechuela", "Media Luna", "Niquero", "Bartolomé Masó"],
+        "Santiago de Cuba": ["Santiago de Cuba", "Contramaestre", "Palma Soriano", "San Luis", "Songo-La Maya", "Mella", "Segundo Frente", "Guamá"],
+        "Guantánamo": ["Guantánamo", "El Salvador", "Baracoa", "Caimanera", "Yateras", "Maisí", "San Antonio del Sur", "Manuel Tames", "Imías", "Niceto Pérez"]
+    };
+
+    // ================================================================
+    // PUBLICACIONES DE EJEMPLO
+    // ================================================================
+    const publicacionesEjemplo = [
+        {
+            id: 1,
+            usuario: "Carlos Martínez",
+            provincia: "La Habana",
+            municipio: "Plaza de la Revolución",
+            titulo: "Vendo bicicleta eléctrica",
+            descripcion: "Bicicleta eléctrica, casi nueva, batería de 48V, autonomía de 60 km. Ideal para moverse por la ciudad.",
+            precio: "350.00 CUP",
+            telefono: "5351234567",
+            imagenes: ["https://picsum.photos/seed/bici1/600/400", "https://picsum.photos/seed/bici2/600/400"]
+        },
+        {
+            id: 2,
+            usuario: "Laura Fernández",
+            provincia: "Santiago de Cuba",
+            municipio: "Santiago de Cuba",
+            titulo: "Piso en alquiler céntrico",
+            descripcion: "Piso de 3 habitaciones, sala, cocina, baño. Zona tranquila, cerca de parques y tiendas.",
+            precio: "400.00 CUP / mes",
+            telefono: "5287654321",
+            imagenes: ["https://picsum.photos/seed/piso1/600/400", "https://picsum.photos/seed/piso2/600/400", "https://picsum.photos/seed/piso3/600/400"]
+        }
+    ];
+
+    // ================================================================
+    // GESTIÓN DE USUARIOS (localStorage)
+    // ================================================================
+    function getUsers() {
+        const data = localStorage.getItem('usuarios');
+        return data ? JSON.parse(data) : [];
+    }
+    function saveUsers(users) {
+        localStorage.setItem('usuarios', JSON.stringify(users));
+    }
+    function getCurrentUser() {
+        const data = localStorage.getItem('currentUser');
+        return data ? JSON.parse(data) : null;
+    }
+    function setCurrentUser(user) {
+        localStorage.setItem('currentUser', JSON.stringify(user));
+    }
+    function clearCurrentUser() {
+        localStorage.removeItem('currentUser');
+    }
+    function registerUser(email, password, nombre, apellido) {
+        const users = getUsers();
+        if (users.find(u => u.email === email)) {
+            return { success: false, message: 'Este correo ya está registrado.' };
+        }
+        const newUser = {
+            email,
+            password,
+            nombre: nombre.trim(),
+            apellido: apellido.trim(),
+            nombreCompleto: `${nombre.trim()} ${apellido.trim()}`.trim()
+        };
+        users.push(newUser);
+        saveUsers(users);
+        setCurrentUser({ email: newUser.email, nombreCompleto: newUser.nombreCompleto });
+        return { success: true, user: newUser };
+    }
+    function loginUser(email, password) {
+        const users = getUsers();
+        const user = users.find(u => u.email === email && u.password === password);
+        if (!user) {
+            return { success: false, message: 'Correo o contraseña incorrectos.' };
+        }
+        setCurrentUser({ email: user.email, nombreCompleto: user.nombreCompleto });
+        return { success: true, user };
+    }
+    function logoutUser() {
+        clearCurrentUser();
+        actualizarUI();
+    }
+
+    // ================================================================
+    // FUNCIONES CON FIREBASE
+    // ================================================================
+    function obtenerPublicaciones() {
+        return new Promise((resolve) => {
+            db.ref('publicaciones').once('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    const pubs = Object.keys(data).map(key => ({ id: parseInt(key), ...data[key] }));
+                    resolve(pubs);
+                } else {
+                    resolve([]);
+                }
+            });
+        });
+    }
+
+    function agregarPublicacion(nueva) {
+        const id = Date.now();
+        nueva.id = id;
+        return db.ref('publicaciones/' + id).set(nueva);
+    }
+
+    function eliminarPublicacion(id) {
+        return db.ref('publicaciones/' + id).remove();
+    }
+
+    function editarPublicacion(id, nuevosDatos) {
+        return db.ref('publicaciones/' + id).update(nuevosDatos);
+    }
+
+    function escucharPublicaciones(callback) {
+        db.ref('publicaciones').on('value', (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                const pubs = Object.keys(data).map(key => ({ id: parseInt(key), ...data[key] }));
+                callback(pubs);
+            } else {
+                callback([]);
+            }
+        });
+    }
+
+    // ================================================================
+    // PESTAÑAS
+    // ================================================================
+    const tabs = document.querySelectorAll('.tab-btn');
+    const contents = {
+        inicio: document.getElementById('tab-inicio'),
+        publicaciones: document.getElementById('tab-publicaciones')
+    };
+    tabs.forEach(btn => {
+        btn.addEventListener('click', function() {
+            tabs.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const tabId = this.dataset.tab;
+            Object.keys(contents).forEach(key => {
+                contents[key].classList.toggle('active', key === tabId);
+            });
+        });
+    });
+
+    // ================================================================
+    // FILTROS
+    // ================================================================
+    const provinciaSelect = document.getElementById('provinciaFiltro');
+    const municipioSelect = document.getElementById('municipioFiltro');
+    const buscarInput = document.getElementById('buscarInput');
+    const resetBtn = document.getElementById('resetFiltro');
+    const contador = document.getElementById('contadorPublicaciones');
+    const lista = document.getElementById('listaPublicaciones');
+
+    function cargarProvinciasFiltro() {
+        const provincias = Object.keys(cubaData).sort();
+        provinciaSelect.innerHTML = '<option value="">Todas</option>';
+        provincias.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p;
+            opt.textContent = p;
+            provinciaSelect.appendChild(opt);
+        });
+    }
+    function cargarMunicipiosFiltro(provincia) {
+        municipioSelect.innerHTML = '';
+        municipioSelect.disabled = true;
+        if (!provincia) {
+            municipioSelect.innerHTML = '<option value="">Todas</option>';
+            municipioSelect.disabled = false;
+            return;
+        }
+        const municipios = cubaData[provincia] || [];
+        if (municipios.length === 0) {
+            municipioSelect.innerHTML = '<option value="">No hay municipios</option>';
+            return;
+        }
+        municipioSelect.disabled = false;
+        municipioSelect.innerHTML = '<option value="">Todos</option>';
+        municipios.sort().forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m;
+            opt.textContent = m;
+            municipioSelect.appendChild(opt);
+        });
+    }
+    provinciaSelect.addEventListener('change', function() {
+        cargarMunicipiosFiltro(this.value);
+        filtrarYMostrar();
+    });
+    municipioSelect.addEventListener('change', filtrarYMostrar);
+    buscarInput.addEventListener('input', filtrarYMostrar);
+    resetBtn.addEventListener('click', function() {
+        provinciaSelect.value = '';
+        municipioSelect.value = '';
+        municipioSelect.disabled = true;
+        municipioSelect.innerHTML = '<option value="">Todas</option>';
+        buscarInput.value = '';
+        filtrarYMostrar();
+    });
+
+    // ================================================================
+    // FORMULARIO DE PUBLICACIÓN
+    // ================================================================
+    function cargarProvinciasForm() {
+        const selectProv = document.getElementById('provinciaPublicar');
+        const provincias = Object.keys(cubaData).sort();
+        selectProv.innerHTML = '<option value="">Selecciona provincia</option>';
+        provincias.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p;
+            opt.textContent = p;
+            selectProv.appendChild(opt);
+        });
+    }
+    document.getElementById('provinciaPublicar').addEventListener('change', function() {
+        const provincia = this.value;
+        const selectMun = document.getElementById('municipioPublicar');
+        if (!provincia) {
+            selectMun.disabled = true;
+            selectMun.innerHTML = '<option value="">Primero selecciona provincia</option>';
+            return;
+        }
+        const municipios = cubaData[provincia] || [];
+        selectMun.disabled = false;
+        selectMun.innerHTML = '<option value="">Selecciona municipio</option>';
+        municipios.sort().forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m;
+            opt.textContent = m;
+            selectMun.appendChild(opt);
+        });
+    });
+
+    // ================================================================
+    // VISTA PREVIA DE IMÁGENES
+    // ================================================================
+    const imagenesInput = document.getElementById('imagenesInput');
+    const vistaPrevia = document.getElementById('vistaPreviaImagenes');
+    imagenesInput.addEventListener('change', function() {
+        vistaPrevia.innerHTML = '';
+        const files = Array.from(this.files);
+        if (files.length > 5) {
+            alert('Solo se permiten hasta 5 imágenes.');
+            this.value = '';
+            vistaPrevia.innerHTML = '';
+            return;
+        }
+        files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.alt = 'Vista previa';
+                vistaPrevia.appendChild(img);
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+
+    // ================================================================
+    // ENVÍO DEL FORMULARIO (con Firebase)
+    // ================================================================
+    document.getElementById('formPublicar').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const currentUser = getCurrentUser();
+        if (!currentUser) {
+            alert('Debes iniciar sesión para publicar un producto.');
+            abrirModal('modalLogin');
+            return;
+        }
+
+        const titulo = document.getElementById('titulo').value.trim();
+        const precio = document.getElementById('precio').value.trim();
+        const telefono = document.getElementById('telefono').value.trim();
+        const provincia = document.getElementById('provinciaPublicar').value;
+        const municipio = document.getElementById('municipioPublicar').value;
+        const descripcion = document.getElementById('descripcion').value.trim();
+        const files = Array.from(document.getElementById('imagenesInput').files);
+
+        if (!titulo || !precio || !telefono || !provincia || !municipio) {
+            alert('Completa todos los campos obligatorios.');
+            return;
+        }
+        if (!/^\d{8,15}$/.test(telefono)) {
+            alert('Ingresa un número de teléfono válido (solo dígitos, mínimo 8).');
+            return;
+        }
+        if (files.length > 5) {
+            alert('Máximo 5 imágenes.');
+            return;
+        }
+
+        try {
+            let imagenes = [];
+            if (files.length === 0) {
+                imagenes = ['https://picsum.photos/seed/default/600/400'];
+            } else {
+                imagenes = await Promise.all(files.map(file => {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = (e) => resolve(e.target.result);
+                        reader.onerror = (e) => reject(new Error('Error al leer la imagen: ' + file.name));
+                        reader.readAsDataURL(file);
+                    });
+                }));
+            }
+
+            const nuevaPub = {
+                usuario: currentUser.nombreCompleto,
+                provincia,
+                municipio,
+                titulo,
+                descripcion,
+                precio,
+                telefono,
+                imagenes: imagenes
+            };
+
+            await agregarPublicacion(nuevaPub);
+            const msgExito = document.getElementById('mensajeExito');
+            msgExito.style.display = 'block';
+            this.reset();
+            vistaPrevia.innerHTML = '';
+            setTimeout(() => {
+                msgExito.style.display = 'none';
+            }, 6000);
+
+        } catch (error) {
+            alert('Ocurrió un error al procesar las imágenes: ' + error.message);
+            console.error(error);
+        }
+    });
+
+    // ================================================================
+    // RENDERIZAR PUBLICACIONES (con Firebase)
+    // ================================================================
+    function getInitials(name) {
+        if (!name) return '?';
+        const parts = name.trim().split(/\s+/);
+        if (parts.length === 1) return parts[0].substring(0, 2);
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+    function formatearFecha(timestamp) {
+        if (!timestamp) return '';
+        const fecha = new Date(timestamp);
+        return fecha.toLocaleString('es-CU', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function filtrarYMostrar(pubs) {
+        const prov = provinciaSelect.value;
+        const mun = municipioSelect.value;
+        const busqueda = buscarInput.value.trim().toLowerCase();
+
+        let filtradas = pubs.slice();
+
+        if (prov) filtradas = filtradas.filter(p => p.provincia === prov);
+        if (mun) filtradas = filtradas.filter(p => p.municipio === mun);
+        if (busqueda) {
+            filtradas = filtradas.filter(p => {
+                const texto = `${p.titulo} ${p.descripcion} ${p.provincia} ${p.municipio} ${p.usuario} ${p.precio} ${p.telefono}`.toLowerCase();
+                return texto.includes(busqueda);
+            });
+        }
+
+        filtradas.sort((a, b) => b.id - a.id);
+
+        contador.textContent = `Mostrando ${filtradas.length}`;
+
+        if (filtradas.length === 0) {
+            lista.innerHTML = `<div class="no-posts"><span class="big-emoji">🔍</span>No hay publicaciones que coincidan.</div>`;
+            return;
+        }
+
+        const currentUser = getCurrentUser();
+        const nombreUsuario = currentUser ? currentUser.nombreCompleto : null;
+
+        let html = '';
+        filtradas.forEach(post => {
+            const esPropietario = nombreUsuario && post.usuario === nombreUsuario;
+            const imagenesHtml = post.imagenes && post.imagenes.length > 0
+                ? post.imagenes.map(img => `<img src="${img}" alt="Imagen de ${post.titulo}" loading="lazy">`).join('')
+                : `<img src="https://picsum.photos/seed/default/600/400" alt="Imagen por defecto" loading="lazy">`;
+
+            const numeroWhatsApp = post.telefono ? post.telefono.replace(/\s/g, '') : '';
+            const whatsappLink = numeroWhatsApp ? `https://wa.me/${numeroWhatsApp}` : '#';
+
+            const badgeMine = esPropietario ? `<span class="post-badge-mine">Tuyo</span>` : '';
+
+            html += `
+                <div class="post-card" data-id="${post.id}">
+                    <div class="post-header">
+                        <div class="post-avatar">${getInitials(post.usuario)}</div>
+                        <div>
+                            <div class="post-user">${post.usuario} ${badgeMine}</div>
+                            <div class="post-location">📍 ${post.provincia} › ${post.municipio}</div>
+                        </div>
+                        <div class="post-time">${formatearFecha(post.id)}</div>
+                    </div>
+                    <div class="post-title">${post.titulo}</div>
+                    <div class="post-gallery">${imagenesHtml}</div>
+                    <div class="post-description">${post.descripcion}</div>
+                    <div class="post-price">${post.precio}</div>
+                    <div class="post-actions">
+                        <a href="${whatsappLink}" target="_blank" class="btn-whatsapp" ${!numeroWhatsApp ? 'style="pointer-events:none; opacity:0.6;"' : ''}>💬 Chatear por WhatsApp</a>
+                        ${esPropietario ? `
+                            <button class="btn-editar" data-id="${post.id}">✏️ Editar</button>
+                            <button class="btn-eliminar" data-id="${post.id}" title="Eliminar publicación">🗑️</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        });
+
+        lista.innerHTML = html;
+
+        // Eventos de eliminar
+        document.querySelectorAll('.btn-eliminar').forEach(btn => {
+            btn.addEventListener('click', async function(e) {
+                e.stopPropagation();
+                const id = parseInt(this.dataset.id);
+                if (confirm('¿Seguro que deseas eliminar esta publicación?')) {
+                    await eliminarPublicacion(id);
+                }
+            });
+        });
+
+        // Eventos de editar
+        document.querySelectorAll('.btn-editar').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const id = parseInt(this.dataset.id);
+                abrirModalEditar(id);
+            });
+        });
+
+        // Evento para abrir modal de imágenes
+        document.querySelectorAll('.post-gallery img').forEach(img => {
+            img.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const gallery = this.closest('.post-gallery');
+                if (!gallery) return;
+                const imagenes = Array.from(gallery.querySelectorAll('img'));
+                const srcs = imagenes.map(img => img.src);
+                const index = srcs.indexOf(this.src);
+                if (index !== -1) {
+                    abrirModalImagenes(srcs, index);
+                }
+            });
+        });
+    }
+
+    // ================================================================
+    // MODAL DE IMÁGENES
+    // ================================================================
+    let imagenesModal = [];
+    let indiceActual = 0;
+
+    function abrirModalImagenes(srcs, indice) {
+        imagenesModal = srcs;
+        indiceActual = indice;
+        actualizarModalImagen();
+        document.getElementById('imageModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function cerrarModalImagenes() {
+        document.getElementById('imageModal').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function actualizarModalImagen() {
+        document.getElementById('imageModalImg').src = imagenesModal[indiceActual] || '';
+        document.getElementById('imageModalCounter').textContent = `${indiceActual + 1} / ${imagenesModal.length}`;
+        document.getElementById('imageModalPrev').disabled = (indiceActual === 0);
+        document.getElementById('imageModalNext').disabled = (indiceActual === imagenesModal.length - 1);
+    }
+
+    document.getElementById('imageModalClose').addEventListener('click', cerrarModalImagenes);
+    document.getElementById('imageModal').addEventListener('click', function(e) {
+        if (e.target === this) cerrarModalImagenes();
+    });
+    document.getElementById('imageModalPrev').addEventListener('click', function() {
+        if (indiceActual > 0) { indiceActual--; actualizarModalImagen(); }
+    });
+    document.getElementById('imageModalNext').addEventListener('click', function() {
+        if (indiceActual < imagenesModal.length - 1) { indiceActual++; actualizarModalImagen(); }
+    });
+    document.addEventListener('keydown', function(e) {
+        if (!document.getElementById('imageModal').classList.contains('active')) return;
+        if (e.key === 'Escape') cerrarModalImagenes();
+        if (e.key === 'ArrowLeft') document.getElementById('imageModalPrev').click();
+        if (e.key === 'ArrowRight') document.getElementById('imageModalNext').click();
+    });
+
+    // ================================================================
+    // MODAL EDITAR
+    // ================================================================
+    let editandoId = null;
+
+    function abrirModalEditar(id) {
+        obtenerPublicaciones().then(pubs => {
+            const post = pubs.find(p => p.id === id);
+            if (!post) return;
+            editandoId = id;
+            document.getElementById('editTitulo').value = post.titulo;
+            document.getElementById('editPrecio').value = post.precio;
+            document.getElementById('editTelefono').value = post.telefono || '';
+            document.getElementById('editDescripcion').value = post.descripcion;
+            const selectProv = document.getElementById('editProvincia');
+            const provincias = Object.keys(cubaData).sort();
+            selectProv.innerHTML = '<option value="">Selecciona provincia</option>';
+            provincias.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = p;
+                if (p === post.provincia) opt.selected = true;
+                selectProv.appendChild(opt);
+            });
+            cargarMunicipiosEditar(post.provincia, post.municipio);
+            document.getElementById('modalEditar').style.display = 'flex';
+            document.getElementById('mensajeEditar').textContent = '';
+        });
+    }
+
+    function cargarMunicipiosEditar(provincia, municipioSeleccionado) {
+        const selectMun = document.getElementById('editMunicipio');
+        if (!provincia) {
+            selectMun.disabled = true;
+            selectMun.innerHTML = '<option value="">Primero selecciona provincia</option>';
+            return;
+        }
+        const municipios = cubaData[provincia] || [];
+        selectMun.disabled = false;
+        selectMun.innerHTML = '<option value="">Selecciona municipio</option>';
+        municipios.sort().forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m;
+            opt.textContent = m;
+            if (m === municipioSeleccionado) opt.selected = true;
+            selectMun.appendChild(opt);
+        });
+    }
+
+    document.getElementById('editProvincia').addEventListener('change', function() {
+        const provincia = this.value;
+        const selectMun = document.getElementById('editMunicipio');
+        if (!provincia) {
+            selectMun.disabled = true;
+            selectMun.innerHTML = '<option value="">Primero selecciona provincia</option>';
+            return;
+        }
+        const municipios = cubaData[provincia] || [];
+        selectMun.disabled = false;
+        selectMun.innerHTML = '<option value="">Selecciona municipio</option>';
+        municipios.sort().forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m;
+            opt.textContent = m;
+            selectMun.appendChild(opt);
+        });
+    });
+
+    document.getElementById('formEditar').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        if (editandoId === null) return;
+        const titulo = document.getElementById('editTitulo').value.trim();
+        const precio = document.getElementById('editPrecio').value.trim();
+        const telefono = document.getElementById('editTelefono').value.trim();
+        const provincia = document.getElementById('editProvincia').value;
+        const municipio = document.getElementById('editMunicipio').value;
+        const descripcion = document.getElementById('editDescripcion').value.trim();
+        if (!titulo || !precio || !telefono || !provincia || !municipio) {
+            document.getElementById('mensajeEditar').textContent = '❌ Completa todos los campos.';
+            document.getElementById('mensajeEditar').style.color = '#e74c3c';
+            return;
+        }
+        if (!/^\d{8,15}$/.test(telefono)) {
+            document.getElementById('mensajeEditar').textContent = '❌ Teléfono inválido.';
+            document.getElementById('mensajeEditar').style.color = '#e74c3c';
+            return;
+        }
+        await editarPublicacion(editandoId, { titulo, precio, telefono, provincia, municipio, descripcion });
+        document.getElementById('mensajeEditar').textContent = '✅ Publicación actualizada.';
+        document.getElementById('mensajeEditar').style.color = '#27ae60';
+        setTimeout(() => {
+            document.getElementById('modalEditar').style.display = 'none';
+            editandoId = null;
+        }, 1500);
+    });
+
+    document.getElementById('closeEditar').addEventListener('click', function() {
+        document.getElementById('modalEditar').style.display = 'none';
+        editandoId = null;
+    });
+    document.getElementById('modalEditar').addEventListener('click', function(e) {
+        if (e.target === this) {
+            document.getElementById('modalEditar').style.display = 'none';
+            editandoId = null;
+        }
+    });
+
+    // ================================================================
+    // AUTENTICACIÓN
+    // ================================================================
+    function abrirModal(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+    function cerrarModal(id) {
+        document.getElementById(id).style.display = 'none';
+        const error = document.getElementById(id).querySelector('.auth-error');
+        if (error) {
+            error.style.display = 'none';
+            error.textContent = '';
+        }
+    }
+
+    function actualizarUI() {
+        const section = document.getElementById('authSection');
+        const user = getCurrentUser();
+        if (user) {
+            section.innerHTML = `
+                <span class="user-name">👋 ${user.nombreCompleto}</span>
+                <button class="auth-btn logout" id="logoutBtn">Cerrar sesión</button>
+            `;
+            document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+        } else {
+            section.innerHTML = `
+                <button class="auth-btn" id="showLoginBtn">Iniciar sesión</button>
+                <button class="auth-btn primary" id="showRegisterBtn">Registrarse</button>
+            `;
+            document.getElementById('showLoginBtn').addEventListener('click', () => abrirModal('modalLogin'));
+            document.getElementById('showRegisterBtn').addEventListener('click', () => abrirModal('modalRegister'));
+        }
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', function() {
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value.trim();
+        const errorDiv = document.getElementById('loginError');
+        if (!email || !password) {
+            errorDiv.textContent = 'Completa todos los campos.';
+            errorDiv.style.display = 'block';
+            return;
+        }
+        const result = loginUser(email, password);
+        if (!result.success) {
+            errorDiv.textContent = result.message;
+            errorDiv.style.display = 'block';
+            return;
+        }
+        cerrarModal('modalLogin');
+        actualizarUI();
+        document.getElementById('loginEmail').value = '';
+        document.getElementById('loginPassword').value = '';
+    });
+
+    document.getElementById('registerBtn').addEventListener('click', function() {
+        const nombre = document.getElementById('regNombre').value.trim();
+        const apellido = document.getElementById('regApellido').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value.trim();
+        const errorDiv = document.getElementById('registerError');
+        if (!nombre || !apellido || !email || !password) {
+            errorDiv.textContent = 'Completa todos los campos.';
+            errorDiv.style.display = 'block';
+            return;
+        }
+        const result = registerUser(email, password, nombre, apellido);
+        if (!result.success) {
+            errorDiv.textContent = result.message;
+            errorDiv.style.display = 'block';
+            return;
+        }
+        cerrarModal('modalRegister');
+        actualizarUI();
+        document.getElementById('regNombre').value = '';
+        document.getElementById('regApellido').value = '';
+        document.getElementById('regEmail').value = '';
+        document.getElementById('regPassword').value = '';
+        alert('✅ Registro exitoso. ¡Bienvenido!');
+    });
+
+    document.getElementById('closeLogin').addEventListener('click', () => cerrarModal('modalLogin'));
+    document.getElementById('closeRegister').addEventListener('click', () => cerrarModal('modalRegister'));
+    document.getElementById('modalLogin').addEventListener('click', function(e) {
+        if (e.target === this) cerrarModal('modalLogin');
+    });
+    document.getElementById('modalRegister').addEventListener('click', function(e) {
+        if (e.target === this) cerrarModal('modalRegister');
+    });
+    document.getElementById('goToRegister').addEventListener('click', function() {
+        cerrarModal('modalLogin');
+        abrirModal('modalRegister');
+    });
+    document.getElementById('goToLogin').addEventListener('click', function() {
+        cerrarModal('modalRegister');
+        abrirModal('modalLogin');
+    });
+
+    // ================================================================
+    // INICIALIZACIÓN
+    // ================================================================
+    async function inicializar() {
+        cargarProvinciasFiltro();
+        municipioSelect.disabled = false;
+        municipioSelect.innerHTML = '<option value="">Todas</option>';
+        cargarProvinciasForm();
+
+        const pubs = await obtenerPublicaciones();
+        if (pubs.length === 0) {
+            for (let pub of publicacionesEjemplo) {
+                await agregarPublicacion(pub);
+            }
+        }
+
+        escucharPublicaciones((pubsActualizadas) => {
+            filtrarYMostrar(pubsActualizadas);
+        });
+
+        actualizarUI();
+        console.log('✅ MarketCuba con Firebase funcionando correctamente.');
+    }
+
+    inicializar();
+</script>
+</body>
+</html>
